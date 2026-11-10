@@ -160,6 +160,9 @@
     background: rgba(255,255,255,.08);
   }
   .callout-photo.gone-photo{ filter: grayscale(100%); }
+  /* 핀 팝업 사진을 누르면 크게 보기(lightbox)가 열려요 */
+  .map-frame .callout-photo{ cursor: zoom-in; pointer-events: auto; }
+  .lightbox img.gone-photo{ filter: grayscale(100%); }
   .callout-photo-placeholder{
     display:none;
     width:100%;
@@ -1606,7 +1609,17 @@ function closeLightbox(){
   lightbox.classList.remove('show', 'full');
   document.body.style.overflow = '';
   lightboxImg.removeAttribute('src');
+  lightboxImg.classList.remove('gone-photo');
 }
+/* 핀 팝업의 나무 사진을 누르면 같은 창에서 크게 보여 줘요. 닫아도 팝업은 그대로 남아요. */
+mapStage.addEventListener('click', (e) => {
+  const img = e.target.closest('.callout-photo');
+  if(!img) return;
+  e.stopPropagation(); // 팝업이 닫히거나 편집 모드에서 핀이 추가되지 않게
+  if(suppressMapClick) return; // 확대한 지도를 끌어서 옮긴 직후라면 열지 않음
+  openLightbox(img.getAttribute('src'), img.alt.replace(/ 사진$/, ''));
+  lightboxImg.classList.toggle('gone-photo', img.classList.contains('gone-photo'));
+});
 document.querySelectorAll('.home-figure').forEach(fig => {
   fig.addEventListener('click', (e) => {
     e.stopPropagation(); // 편집 모드에서 사진을 눌러도 핀이 추가되지 않게
